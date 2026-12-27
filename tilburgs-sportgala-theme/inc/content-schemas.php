@@ -225,7 +225,7 @@ function tsg_content_schemas() {
             [
                 'title' => 'Datums',
                 'fields' => [
-                    'registration_end' => tsg_f('date', 'Laatste dag aanmelden', '2026-12-20'),
+                    'registration_end' => tsg_f('date', 'Laatste dag aanmelden', '2026-12-20', ['help' => 'Na deze dag verdwijnen alle aanmeldknoppen van de site. Het Google-formulier zelf sluit je apart in Google Forms.']),
                     'voting_start' => tsg_f('date', 'Eerste stemdag', '2027-01-05', ['help' => 'Een editie kan eigen stemdatums hebben (Edities → Publieksstemming); die gaan dan voor.']),
                     'voting_end' => tsg_f('date', 'Laatste stemdag', '2027-01-28'),
                     'gala_date' => tsg_f('date', 'Datum van het gala', '2027-01-29'),
@@ -240,17 +240,20 @@ function tsg_content_schemas() {
             ],
             [
                 'title' => 'Tickets',
-                'description' => 'Tickets bestellen gaat automatisch open op de eerste stemdag en sluit na het gala. De knop verschijnt dan in de hero van de homepage, op Stemmen en in de footer.',
+                'description' => 'Tickets bestellen gaat automatisch open op de eerste ticketdag en sluit na het gala. Dit staat los van de stemperiode. De knop verschijnt dan in de hero van de homepage, op Tickets, op Stemmen en in de footer.',
                 'fields' => [
+                    'tickets_start' => tsg_f('date', 'Eerste dag tickets bestellen', '2026-12-27', ['help' => 'Werkt als "Tickets bestellen" hieronder op Automatisch staat.']),
                     'tickets_mode' => tsg_f('select', 'Tickets bestellen', 'auto', ['options' => [
-                        'auto' => 'Automatisch: open vanaf de eerste stemdag t/m de galadag',
+                        'auto' => 'Automatisch: open vanaf de eerste ticketdag t/m de galadag',
                         'open' => 'Altijd open',
                         'closed' => 'Gesloten',
                     ]]),
-                    'tickets_url' => tsg_f('url', 'Link naar de ticketverkoop', '', ['help' => 'Bijvoorbeeld de bestelpagina van de schouwburg of een ticketdienst. Zolang dit leeg is, verschijnt er geen ticketknop.']),
-                    'tickets_label' => tsg_f('text', 'Knoptekst', 'Bestel tickets'),
-                    'tickets_title' => tsg_f('text', 'Kop (op Stemmen)', 'Wees erbij op het gala'),
-                    'tickets_text' => tsg_f('textarea', 'Tekst (op Stemmen)', 'Vier de winnaars mee in de zaal. Bestel je tickets voor het Tilburgs Sportgala.', ['rows' => 2]),
+                    'tickets_url' => tsg_f('url', 'Link naar de ticketverkoop', 'https://www.eventbrite.nl/e/tilburgs-sportgala-tickets-2004127486261', ['help' => 'Bijvoorbeeld de bestelpagina van de schouwburg of een ticketdienst. Zolang dit leeg is, verschijnt er geen ticketknop.']),
+                    'tickets_label' => tsg_f('text', 'Knoptekst', 'Reserveer gratis tickets'),
+                    'tickets_title' => tsg_f('text', 'Kop (op Tickets en Stemmen)', 'Wees erbij op het gala'),
+                    'tickets_text' => tsg_f('textarea', 'Tekst (op Tickets en Stemmen)', 'Vier de winnaars mee in de zaal. Tickets voor het Tilburgs Sportgala zijn gratis en reserveer je via Eventbrite.', ['rows' => 2]),
+                    'tickets_upcoming_text' => tsg_f('textarea', 'Tekst op Tickets vóór de eerste ticketdag', 'Vanaf {start} kun je hier je gratis tickets reserveren.', ['rows' => 2, 'help' => '{start} wordt vervangen door de eerste ticketdag.']),
+                    'tickets_closed_text' => tsg_f('textarea', 'Tekst op Tickets als bestellen gesloten is', 'Tickets reserveren is op dit moment niet mogelijk.', ['rows' => 2]),
                 ],
             ],
         ],
@@ -427,7 +430,7 @@ function tsg_content_schemas() {
                         'form_url' => tsg_f('url', 'Link formulier'),
                         'second_label' => tsg_f('text', 'Tweede knop: tekst (optioneel)'),
                         'second_url' => tsg_f('url', 'Tweede knop: link'),
-                        'closed' => tsg_f('checkbox', 'Aanmelden voor deze categorie is gesloten'),
+                        'closed' => tsg_f('checkbox', 'Aanmelden voor deze categorie is gesloten', '', ['help' => 'Alleen nodig om een categorie eerder te sluiten. Na de laatste aanmelddag (Sportgala → Planning & tickets) sluiten alle categorieën vanzelf.']),
                     ], tsg_default_nomination_rows(), ['title_field' => 'label']),
                     'back_label' => tsg_f('text', 'Knoptekst bij gesloten categorie', 'Terug naar de categorieën'),
                 ],
@@ -529,6 +532,49 @@ function tsg_content_schemas() {
                     'closed_text' => tsg_f('textarea', 'Tekst na de stemperiode', 'De publieksstemming is gesloten.', ['rows' => 2]),
                     'unavailable_text' => tsg_f('textarea', 'Tekst als er (nog) geen stemformulier is', 'Het stemformulier is nog niet beschikbaar. Kijk later nog eens op deze pagina.', ['rows' => 2]),
                     'shortlist_title' => tsg_f('text', 'Kop boven de genomineerden', 'Genomineerden'),
+                ],
+            ],
+        ],
+    ];
+
+    /* ------------------------------------------------------------------ */
+    $schemas['page-tickets.php'] = [
+        'description' => 'De ticketlink, de startdatum en de knoptekst staan onder Sportgala → Planning & tickets. Datum, tijd en locatie staan onder Sportgala → Algemeen & footer. Tekst in de editor hierboven verschijnt onderaan de pagina; laat die leeg als dat niet nodig is.',
+        'sections' => [
+            [
+                'title' => 'Hero',
+                'fields' => [
+                    'hero_title' => tsg_f('text', 'Titel', 'Tickets'),
+                    'hero_intro' => tsg_f('textarea', 'Intro', 'Kom naar het Tilburgs Sportgala en juich mee als de beste sporters, teams en vrijwilligers van Tilburg het podium op gaan. De toegang is gratis.', ['rows' => 3]),
+                    'hero_image' => tsg_f('image', 'Achtergrondfoto', 'assets/images/tickets-hero.webp', ['help' => 'Een uitgelichte afbeelding bij deze pagina gaat voor.']),
+                    'hero_scroll' => tsg_f('text', 'Scrolltekst', 'Naar de tickets'),
+                ],
+            ],
+            [
+                'title' => 'Ticket',
+                'fields' => [
+                    'time_label' => tsg_f('text', 'Kopje aanvang', 'Aanvang'),
+                    'venue_label' => tsg_f('text', 'Kopje locatie', 'Locatie'),
+                    'price_label' => tsg_f('text', 'Kopje prijs', 'Toegang'),
+                    'price' => tsg_f('text', 'Prijs', 'Gratis'),
+                ],
+            ],
+            [
+                'title' => 'Foto’s van de vorige editie',
+                'fields' => [
+                    'evening_title' => tsg_f('text', 'Kop', 'Zo was het gala van 2025'),
+                    'evening_text' => tsg_f('textarea', 'Tekst', 'Sport op het podium, prijzen voor Tilburgse sporthelden en daarna samen feestvieren.', ['rows' => 2]),
+                    'photos' => tsg_r('Foto’s', 'Foto', [
+                        'image' => tsg_f('image', 'Foto'),
+                        'caption' => tsg_f('text', 'Bijschrift'),
+                        'alt' => tsg_f('text', 'Beschrijving voor schermlezers'),
+                    ], [
+                        ['image' => 'assets/images/tickets-sport.webp', 'caption' => 'Sport op het podium', 'alt' => 'Vier karateka’s geven een demonstratie op het podium.'],
+                        ['image' => 'assets/images/tickets-prijzen.webp', 'caption' => 'De prijsuitreiking', 'alt' => 'Een jonge sportploeg poseert met de trofee en bloemen.'],
+                        ['image' => 'assets/images/tickets-feest.webp', 'caption' => 'Feest na afloop', 'alt' => 'Een band met blazers speelt en proost met het publiek.'],
+                    ], ['title_field' => 'caption']),
+                    'evening_button' => tsg_f('text', 'Knoptekst', 'Bekijk de terugblik'),
+                    'evening_url' => tsg_f('url', 'Link', '/terugblik/', ['help' => $link_help]),
                 ],
             ],
         ],

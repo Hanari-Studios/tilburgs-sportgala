@@ -49,9 +49,16 @@ function tsg_registration_url() {
     return tsg_link($url ?: '/aanmelden-prestaties/#categorieen');
 }
 
+/** Registration is open up to and including the last registration day. */
+function tsg_registration_open($now = null) {
+    $now = $now ?? new DateTimeImmutable('now', new DateTimeZone('Europe/Amsterdam'));
+    return $now < tsg_planning_date('registration_end')->modify('+1 day');
+}
+
 /**
- * Ticket sales: open from the first voting day up to and including the gala
- * day (or forced open/closed). Returns ['open' => bool, 'url' => '', 'label' => ''].
+ * Ticket sales: open from the first ticket day up to and including the gala
+ * day (or forced open/closed), independent of the voting period.
+ * Returns ['open' => bool, 'status' => 'upcoming|open|closed', 'start' => date, 'url' => '', 'label' => ''].
  */
 function tsg_tickets() {
     $tz = new DateTimeZone('Europe/Amsterdam');
@@ -59,22 +66,22 @@ function tsg_tickets() {
     $mode = tsg_c('tickets_mode', 'planning') ?: 'auto';
     $url = tsg_link(tsg_c('tickets_url', 'planning'));
 
-    if ($mode === 'open') {
-        $open = true;
-    } elseif ($mode === 'closed') {
-        $open = false;
+    $start = tsg_planning_date('tickets_start');
+
+    if ($mode === 'open' || $mode === 'closed') {
+        $status = $mode;
+    } elseif ($now >= tsg_planning_date('gala_date')->modify('+1 day')) {
+        $status = 'closed';
     } else {
-        $voting_page = get_page_by_path('stemmen');
-        $ballot = tsg_get_voting_status($voting_page ? $voting_page->ID : 0, $now);
-        $start = $ballot['start'] ?? tsg_planning_date('voting_start');
-        $end = tsg_planning_date('gala_date')->modify('+1 day');
-        $open = $now >= $start && $now < $end;
+        $status = $now < $start ? 'upcoming' : 'open';
     }
 
     return [
-        'open' => $open && $url !== '',
+        'open' => $status === 'open' && $url !== '',
+        'status' => $status,
+        'start' => $start,
         'url' => $url,
-        'label' => tsg_c('tickets_label', 'planning') ?: 'Bestel tickets',
+        'label' => tsg_c('tickets_label', 'planning') ?: 'Reserveer gratis tickets',
     ];
 }
 
@@ -88,7 +95,6 @@ function tsg_phase() {
     $registration = tsg_registration_url();
     $voting_page = get_page_by_path('stemmen');
     $ballot = tsg_get_voting_status($voting_page ? $voting_page->ID : 0, $now);
-    $registration_closes = tsg_planning_date('registration_end')->modify('+1 day');
     $gala = tsg_planning_date('gala_date');
     $gala_label = wp_date('j F Y', $gala->getTimestamp(), $tz);
 
@@ -100,7 +106,7 @@ function tsg_phase() {
             'url' => $ballot['url'] ?: '#over-het-gala'];
     }
 
-    if ($now < $registration_closes) {
+    if (tsg_registration_open($now)) {
         return ['key' => 'registration', 'eyebrow' => 'Aanmelden geopend',
             'headline' => 'Zet een sportprestatie in de spotlights',
             'message' => 'Meld sportprestaties aan voor het Tilburgs Sportgala.',

@@ -6,7 +6,7 @@ Alle teksten, foto’s en links die eerder in de templates stonden, zijn nu in W
 
 - **Sportgala → Algemeen & footer**: galadatum, tijd en locatie, de knop rechtsboven, social media, footergegevens en de partnerlogo’s.
 - **Sportgala → Homepage**: alle teksten en afbeeldingen van de homepage, inclusief de categorieën in de spotlight.
-- **Sportgala → Planning & tickets**: einde aanmelden, de stemperiode (standaard 5 t/m 28 januari 2027), de galadatum, de stemlink en de ticketverkoop. Tickets bestellen gaat automatisch open op de eerste stemdag. De knop verschijnt pas als er een ticketlink is ingevuld.
+- **Sportgala → Planning & tickets**: einde aanmelden, de stemperiode (standaard 5 t/m 28 januari 2027), de galadatum, de stemlink en de ticketverkoop. Na de laatste aanmelddag verdwijnen de aanmeldknoppen vanzelf; het Google-formulier zelf sluit je in Google Forms. Tickets bestellen heeft een eigen startdatum (standaard 27 december 2026), los van de stemperiode. De knop verschijnt pas als er een ticketlink is ingevuld.
 - **Pagina’s → [pagina] → Pagina-inhoud**: elke pagina met een themasjabloon heeft onder de editor een eigen blok met de teksten van die pagina. In de nieuwe editor staat dit blok onderaan onder **Meta Boxes**; klap het open met het pijltje.
 
 Lijsten (bestuursleden, categorieën, winnaars, sponsortabel, mijlpalen) kun je aanvullen, verwijderen en met ↑ ↓ op volgorde zetten. Een leeg gemaakt veld blijft leeg op de site. De standaardteksten staan in `inc/content-schemas.php`.

@@ -52,6 +52,7 @@ get_header(null, ['hero_overlay' => true]);
   </section>
 
 <?php
+$registration_open = tsg_registration_open();
 $categories = [];
 foreach (tsg_c_rows('categories') as $index => $row) {
     $anchor = sanitize_title($row['anchor'] ?? '') ?: 'categorie-' . ($index + 1);
@@ -59,7 +60,7 @@ foreach (tsg_c_rows('categories') as $index => $row) {
         'id' => $anchor,
         'target' => '#' . $anchor,
         'image_url' => tsg_image_url($row['image'] ?? '', 'large'),
-        'is_closed' => !empty($row['closed']),
+        'is_closed' => !$registration_open || !empty($row['closed']),
     ];
 }
 $first_choice = $categories[0] ?? null;
@@ -166,6 +167,9 @@ $open_prompt = tsg_c('picker_prompt');
 
     <div class="tsg-recap-story__copy">
       <?php echo tsg_format_html($category['body'] ?? ''); ?>
+      <?php if (!$registration_open && $closed_prompt !== '') : ?>
+        <p><strong><?php echo esc_html($closed_prompt); ?></strong></p>
+      <?php endif; ?>
 
       <div class="hero-actions">
         <?php if ($category['is_closed']) : ?>
