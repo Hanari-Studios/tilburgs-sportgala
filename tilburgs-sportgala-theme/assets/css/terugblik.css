@@ -3622,3 +3622,177 @@ a.tsg-recap-photo-year:focus-visible {
     display: none;
   }
 }
+
+/* ==================================================
+   TICKETS
+   ================================================== */
+
+.tsg-ticket-section {
+  background: var(--recap-panel);
+}
+
+/* The notches are cut out where the stub tears off. */
+.tsg-ticket {
+  --stub: clamp(17rem, 27%, 20rem);
+  --notch: 14px;
+
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) var(--stub);
+  border-radius: 16px;
+  background: #fffaf0;
+  color: #101b46;
+  -webkit-mask:
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+  mask:
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 0, #0000 98%, #000) top / 100% 51% no-repeat,
+    radial-gradient(circle var(--notch) at calc(100% - var(--stub)) 100%, #0000 98%, #000) bottom / 100% 51% no-repeat;
+}
+
+.tsg-ticket__main,
+.tsg-ticket__stub {
+  padding: clamp(1.75rem, 3.5vw, 3rem);
+}
+
+.tsg-ticket__stub {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1.5rem;
+  border-left: 2px dashed rgb(16 27 70 / 28%);
+  background: #ffe9b3;
+  text-align: center;
+}
+
+.tsg-ticket p {
+  margin: 0;
+}
+
+.tsg-ticket .tsg-ticket__event {
+  color: #5b3a96;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+.tsg-ticket .tsg-ticket__date {
+  margin-top: .5rem;
+  font: 600 clamp(30px, 3.7vw, 50px)/1.1 var(--recap-display);
+  letter-spacing: -.03em;
+  text-wrap: balance;
+}
+
+.tsg-ticket__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1.5rem clamp(2rem, 5vw, 4.5rem);
+  margin: clamp(1.5rem, 3vw, 2.5rem) 0 0;
+}
+
+.tsg-ticket__facts dt,
+.tsg-ticket__price span {
+  color: #4b5474;
+  font-size: 14px;
+}
+
+.tsg-ticket__facts dd {
+  margin: .25rem 0 0;
+  font-size: 17px;
+  font-weight: 700;
+  line-height: 1.5;
+}
+
+.tsg-ticket__facts dd span {
+  display: block;
+  font-size: 15px;
+  font-weight: 400;
+}
+
+.tsg-ticket__facts dd a {
+  display: inline-block;
+  padding-block: .35rem;
+  color: #5b3a96;
+  font-size: 15px;
+  text-decoration: underline;
+  text-underline-offset: .2em;
+}
+
+.tsg-ticket__facts dd a:focus-visible,
+.tsg-tickets .tsg-ticket .wp-block-button__link:focus-visible {
+  outline: 3px solid #101b46;
+  outline-offset: 4px;
+}
+
+.tsg-ticket__price span,
+.tsg-ticket__price strong {
+  display: block;
+}
+
+.tsg-ticket__price strong {
+  font: 600 clamp(40px, 4.4vw, 60px)/1.05 var(--recap-display);
+  letter-spacing: -.03em;
+}
+
+.tsg-ticket__status {
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+/* Navy, so the button stands out on the gold stub. */
+.tsg-tickets .tsg-ticket .wp-block-button__link {
+  border-color: #101b46;
+  background: linear-gradient(180deg, #24336f, #101b46);
+  color: #fff;
+  box-shadow: 0 4px 0 #060a24, 0 8px 15px rgb(0 0 0 / 18%);
+}
+
+.tsg-tickets .tsg-ticket .wp-block-button__link:active {
+  background: #101b46;
+  box-shadow: 0 1px 0 #060a24;
+}
+
+.tsg-ticket-photos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: clamp(1rem, 2vw, 1.75rem);
+  margin: 0 0 2rem;
+  padding: 0;
+  list-style: none;
+}
+
+.tsg-ticket-photos figure {
+  margin: 0;
+}
+
+.tsg-ticket-photos img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 2;
+  object-fit: cover;
+  border-radius: 12px;
+}
+
+.tsg-ticket-photos figcaption {
+  margin-top: .75rem;
+  color: var(--recap-ivory);
+  font-weight: 600;
+}
+
+@media (max-width: 760px) {
+  .tsg-ticket {
+    grid-template-columns: minmax(0, 1fr);
+    -webkit-mask: none;
+    mask: none;
+    overflow: hidden;
+  }
+
+  .tsg-ticket__stub {
+    border-top: 2px dashed rgb(16 27 70 / 28%);
+    border-left: 0;
+  }
+
+  .tsg-ticket-photos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
