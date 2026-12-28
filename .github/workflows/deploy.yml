@@ -1,0 +1,58 @@
+name: Check and deploy
+
+# Pull requests are only checked. A merge to main goes live once the repository
+# variable DEPLOY_LIVE is "on". Setup: .github/deploy/README.md
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "test changes nothing on the website, live publishes main"
+        type: choice
+        options: [test, live]
+        default: test
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check PHP
+        run: find tilburgs-sportgala-theme -name '*.php' -print0 | xargs -0 -n1 php -l
+      - name: Check JavaScript
+        run: find tilburgs-sportgala-theme -name '*.js' -print0 | xargs -0 -n1 node --check
+
+  deploy:
+    needs: check
+    if: >-
+      github.ref == 'refs/heads/main' &&
+      (github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'push' && vars.DEPLOY_LIVE == 'on'))
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    concurrency:
+      group: deploy
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Deploy the theme
+        run: bash .github/deploy/deploy.sh
+        env:
+          MODE: ${{ inputs.mode || 'live' }}
+          THEME_DIR: tilburgs-sportgala-theme
+          SITE_URL: https://www.tilburgssportgala.nl
+          SITE_PAGES: / /tickets/ /terugblik/ /over-ons/
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ secrets.DEPLOY_PATH }}
+          DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          DEPLOY_HOST_KEY: ${{ secrets.DEPLOY_HOST_KEY }}
