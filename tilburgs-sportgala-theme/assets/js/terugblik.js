@@ -226,3 +226,29 @@
         });
     });
 })();
+
+/* Load a video only after a click. */
+(() => {
+    document.querySelectorAll('[data-video-start]').forEach((start) => {
+        const template = start.nextElementSibling;
+        if (!template?.content?.querySelector('iframe')) return;
+
+        start.setAttribute('role', 'button');
+        start.removeAttribute('target');
+
+        start.addEventListener('click', (event) => {
+            if (event.ctrlKey || event.metaKey || event.shiftKey) return;
+            event.preventDefault();
+
+            const player = template.content.querySelector('iframe').cloneNode(true);
+            start.replaceWith(player);
+            player.focus();
+        });
+
+        start.addEventListener('keydown', (event) => {
+            if (event.key !== ' ') return;
+            event.preventDefault();
+            start.click();
+        });
+    });
+})();

@@ -30,16 +30,7 @@ $recaps = $args['recaps'];
                     <section>
                         <h3>Aftermovie</h3>
                         <div class="tsg-recap-video">
-                            <?php
-                            $embed = wp_oembed_get($recap['aftermovie'], ['width' => 1200, 'height' => 675, 'discover' => false]);
-                            if ($embed) {
-                                echo $embed;
-                            } else {
-                                ?>
-                                <a class="tsg-recap-video__fallback" href="<?php echo esc_url($recap['aftermovie']); ?>">Bekijk de aftermovie ↗</a>
-                                <?php
-                            }
-                            ?>
+                            <?php tsg_click_video($recap['aftermovie'], (string) get_the_post_thumbnail_url($id, 'large')); ?>
                         </div>
                     </section>
                 <?php endif; ?>

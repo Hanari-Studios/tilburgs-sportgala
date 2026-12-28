@@ -212,7 +212,7 @@ if (!$recap_hero_image) {
       </header>
       <div class="tsg-recap-video">
         <?php if ($after_movie) : ?>
-          <?php echo wp_oembed_get(esc_url($after_movie), ['width' => 1200, 'height' => 675]) ?: '<a class="tsg-recap-video__fallback" href="' . esc_url($after_movie) . '" target="_blank" rel="noopener">Bekijk de after movie</a>'; ?>
+          <?php tsg_click_video($after_movie, $image_dir . '230126-Tilburgs-Sportgala-2025-191.jpg'); ?>
         <?php else : ?>
           <div class="tsg-recap-video__empty">
             <span class="tsg-recap-play" aria-hidden="true">▶</span>
