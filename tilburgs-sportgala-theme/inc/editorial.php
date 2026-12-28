@@ -371,6 +371,47 @@ function tsg_get_voting_edition($page_id) {
         && $edition->post_status === 'publish' && !$edition->post_password ? $edition : null;
 }
 
+/**
+ * A video that contacts YouTube or Vimeo only after a click. The player waits
+ * in a <template>, which the browser does not load. Without JavaScript the
+ * link opens the video on the platform itself.
+ */
+function tsg_click_video($url, $image = '') {
+    $html = (string) wp_oembed_get($url, ['width' => 1200, 'height' => 675, 'discover' => false]);
+    $player = new WP_HTML_Tag_Processor($html);
+    $has_player = $player->next_tag('iframe');
+    $src = $has_player ? (string) $player->get_attribute('src') : '';
+    $host = (string) wp_parse_url($src, PHP_URL_HOST);
+    $platform = 'de videosite';
+
+    if (preg_match('/(^|\.)youtube(-nocookie)?\.com$/', $host)) {
+        $platform = 'YouTube';
+        $src = str_replace('//' . $host . '/', '//www.youtube-nocookie.com/', $src);
+        $src = add_query_arg('autoplay', '1', $src);
+    } elseif ($host === 'player.vimeo.com') {
+        $platform = 'Vimeo';
+        $src = add_query_arg(['autoplay' => '1', 'dnt' => '1'], $src);
+    }
+
+    if ($has_player) {
+        $player->set_attribute('src', $src);
+    }
+    ?>
+    <a class="tsg-video-start" href="<?php echo esc_url($url); ?>" target="_blank" rel="noopener"<?php echo $has_player ? ' data-video-start' : ''; ?>>
+        <?php if ($image) : ?>
+            <img class="tsg-video-start__image" src="<?php echo esc_url($image); ?>" alt="" loading="lazy" decoding="async">
+        <?php endif; ?>
+        <span class="tsg-recap-play" aria-hidden="true">▶</span>
+        <span class="tsg-video-start__label">Bekijk de aftermovie</span>
+        <?php if ($has_player) : ?>
+            <span class="tsg-video-start__note">Als je op afspelen klikt, maak je verbinding met <?php echo esc_html($platform); ?>. Die kan dan cookies plaatsen.</span>
+        <?php endif; ?>
+    </a>
+    <?php if ($has_player) : ?>
+        <template><?php echo $player->get_updated_html(); ?></template>
+    <?php endif;
+}
+
 function tsg_https_url($url) {
     return is_string($url) && wp_parse_url($url, PHP_URL_SCHEME) === 'https'
         && wp_parse_url($url, PHP_URL_HOST) ? esc_url_raw($url, ['https']) : '';
